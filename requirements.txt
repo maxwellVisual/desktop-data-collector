@@ -1,0 +1,7 @@
+ffmpeg-python
+pynput
+sounddevice
+platformdirs
+psutil
+PyYAML
+obs-websocket-py
