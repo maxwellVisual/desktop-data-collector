@@ -1,7 +1,7 @@
 import os
 import sys
 import yaml
-from utils.labeling import detect_os_desktop
+from collector.utils.labeling import detect_os_desktop
 
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.yaml")
 
@@ -17,7 +17,7 @@ def main():
 
     # Prepare labeler and storage manager
     labeler = {"os": os_name, "desktop_env": desktop_env}
-    from utils.storage import StorageManager
+    from collector.utils.storage import StorageManager
     storage = StorageManager(config["storage_path"], os_name, desktop_env)
 
     # Initialize and start KeyboardLogger if enabled
@@ -27,14 +27,14 @@ def main():
     screen_capture = None
     # system_logger = None
     if config["modules"].get("keyboard", False):
-        from modules.keyboard import KeyboardLogger
+        from collector.modules.keyboard import KeyboardLogger
         keyboard_logger = KeyboardLogger(config, labeler, storage)
         keyboard_logger.start()
         print("Keyboard input logging started.")
 
     # Initialize and start MouseLogger if enabled
     if config["modules"].get("mouse", False):
-        from modules.mouse import MouseLogger
+        from collector.modules.mouse import MouseLogger
         mouse_logger = MouseLogger(config, labeler, storage)
         mouse_logger.start()
         print("Mouse input logging started.")
@@ -42,7 +42,7 @@ def main():
     # Initialize and start AudioCapture if enabled
     if config["modules"].get("audio", False):
         try:
-            from modules.audio import AudioCapture
+            from collector.modules.audio import AudioCapture
             audio_capture = AudioCapture(config, labeler, storage)
             audio_capture.start()
             print("Audio capture started.")
@@ -55,14 +55,14 @@ def main():
 
     # Initialize and start ScreenCapture if enabled
     if config["modules"].get("screen", False):
-        from modules.screen import ScreenCapture
+        from collector.modules.screen import ScreenCapture
         screen_capture = ScreenCapture(config, labeler, storage)
         screen_capture.start()
         print("Screen capture started.")
 
     # # Initialize and start SystemLogger if enabled
     # if config["modules"].get("system", False):
-    #     from modules.system import SystemLogger
+    #     from collector.modules.system import SystemLogger
     #     system_logger = SystemLogger(config, labeler, storage)
     #     system_logger.start()
     #     print("System logging started.")
