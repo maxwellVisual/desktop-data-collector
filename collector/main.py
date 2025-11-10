@@ -25,7 +25,7 @@ def main():
     mouse_logger = None
     audio_capture = None
     screen_capture = None
-    system_logger = None
+    # system_logger = None
     if config["modules"].get("keyboard", False):
         from modules.keyboard import KeyboardLogger
         keyboard_logger = KeyboardLogger(config, labeler, storage)
@@ -60,12 +60,12 @@ def main():
         screen_capture.start()
         print("Screen capture started.")
 
-    # Initialize and start SystemLogger if enabled
-    if config["modules"].get("system", False):
-        from modules.system import SystemLogger
-        system_logger = SystemLogger(config, labeler, storage)
-        system_logger.start()
-        print("System logging started.")
+    # # Initialize and start SystemLogger if enabled
+    # if config["modules"].get("system", False):
+    #     from modules.system import SystemLogger
+    #     system_logger = SystemLogger(config, labeler, storage)
+    #     system_logger.start()
+    #     print("System logging started.")
 
     try:
         # Keep the service running
@@ -82,8 +82,8 @@ def main():
         audio_capture.stop()
     if screen_capture:
         screen_capture.stop()
-    if system_logger:
-        system_logger.stop()
+    # if system_logger:
+    #     system_logger.stop()
 
 if __name__ == "__main__":
     main()
