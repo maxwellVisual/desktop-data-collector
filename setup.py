@@ -17,8 +17,7 @@ setup(
         "sounddevice",
         "platformdirs",
         "psutil",
-        "PyYAML",
-        "obs-websocket-py"
+        "PyYAML"
     ],
     include_package_data=True,
     python_requires=">=3.7",

@@ -5,11 +5,5 @@ modules:
   mouse: true
   system: true
 storage_path: "./data"
-obs:
-  host: "localhost"
-  port: 4455
-  password: ""
-  executable: "/usr/bin/obs"  # Update this path as needed for your OS
-  recording_directory: "./data"
 metadata:
   additional_info: ""

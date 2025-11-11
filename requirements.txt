@@ -4,4 +4,3 @@ sounddevice
 platformdirs
 psutil
 PyYAML
-obs-websocket-py
