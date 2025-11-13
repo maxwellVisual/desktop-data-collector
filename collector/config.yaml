@@ -3,7 +3,6 @@ modules:
   audio: true
   keyboard: true
   mouse: true
-  system: true
 storage_path: "./data"
 metadata:
   additional_info: ""

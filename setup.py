@@ -23,7 +23,7 @@ setup(
     python_requires=">=3.7",
     entry_points={
         "console_scripts": [
-            "oshive-collector=collector.main:main"
+            "desktop-data-collector=collector.main:main"
         ]
     },
 )

@@ -1,5 +1,4 @@
 import os
-import sys
 import yaml
 from collector.utils.labeling import detect_os_desktop
 
@@ -60,13 +59,6 @@ def main():
         screen_capture.start()
         print("Screen capture started.")
 
-    # # Initialize and start SystemLogger if enabled
-    # if config["modules"].get("system", False):
-    #     from collector.modules.system import SystemLogger
-    #     system_logger = SystemLogger(config, labeler, storage)
-    #     system_logger.start()
-    #     print("System logging started.")
-
     try:
         # Keep the service running
         while True:
@@ -82,8 +74,6 @@ def main():
         audio_capture.stop()
     if screen_capture:
         screen_capture.stop()
-    # if system_logger:
-    #     system_logger.stop()
 
 if __name__ == "__main__":
     main()
