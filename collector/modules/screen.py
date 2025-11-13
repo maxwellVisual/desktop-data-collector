@@ -46,7 +46,7 @@ class ScreenCapture:
                 # PipeWire source can be omitted for default screen capture
                 cmd = [
                     "sudo", "ffmpeg", "-f", "alsa", "-device", "/dev/dri/card1", 
-                    "-f", "kmsgrab", "-i", "-", 
+                    "-f", "kmsgrab", "-i", "/dev/zero", 
                     "-framerate", str(framerate),
                     "-vf", "hwmap=derive_device=vaapi,crop=x=0:y=0:w=2560:h=1600,scale_vaapi=1440:900:nv12", 
                     "-c:v", "h264_vaapi", "-y", "-pix_fmt", "yuv420p", output_path
