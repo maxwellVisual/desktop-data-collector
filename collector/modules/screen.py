@@ -40,20 +40,36 @@ class ScreenCapture:
                 "-pix_fmt", "yuv420p", output_path
             ]
         elif system == "linux":
-            # Linux: try X11 first, fallback to Wayland if needed
-            display = os.environ.get("DISPLAY", ":0.0")
-            geometry = self.config.get("screen_geometry")  # e.g. "1920x1080"
-            input_str = f"{display}"
-            cmd = [
-                "ffmpeg", "-y", "-f", "x11grab", "-framerate", str(framerate),
-                "-i", input_str, "-vcodec", "libx264", "-preset", "ultrafast",
-                "-pix_fmt", "yuv420p"
-            ]
-            if geometry:
-                cmd.insert(5, "-video_size")
-                cmd.insert(6, geometry)
-            cmd.append(output_path)
-            return cmd
+            # Linux: Use PipeWire for Wayland, otherwise X11
+            if os.environ.get("WAYLAND_DISPLAY"):
+                # Wayland session detected, use PipeWire
+                # PipeWire source can be omitted for default screen capture
+                cmd = [
+                    "sudo", "ffmpeg", "-f", "alsa", "-device", "/dev/dri/card1", 
+                    "-f", "kmsgrab", "-i", "-", 
+                    "-framerate", str(framerate),
+                    "-vf", "hwmap=derive_device=vaapi,crop=x=0:y=0:w=2560:h=1600,scale_vaapi=1440:900:nv12", 
+                    "-c:v", "h264_vaapi", "-y", "-pix_fmt", "yuv420p", output_path
+                    # "ffmpeg", "-y", "-f", "pipewire", "-framerate", str(framerate),
+                    # "-i", "", "-vcodec", "libx264", "-preset", "ultrafast",
+                    #, output_path
+                ]
+                return cmd
+            else:
+                # X11 session
+                display = os.environ.get("DISPLAY", ":0.0")
+                geometry = self.config.get("screen_geometry")  # e.g. "1920x1080"
+                input_str = f"{display}"
+                cmd = [
+                    "ffmpeg", "-y", "-f", "x11grab", "-framerate", str(framerate),
+                    "-i", input_str, "-vcodec", "libx264", "-preset", "ultrafast",
+                    "-pix_fmt", "yuv420p"
+                ]
+                if geometry:
+                    cmd.insert(5, "-video_size")
+                    cmd.insert(6, geometry)
+                cmd.append(output_path)
+                return cmd
         else:
             raise RuntimeError("Unsupported OS for ffmpeg screen capture")
 
@@ -67,9 +83,9 @@ class ScreenCapture:
         ffmpeg_cmd = self._build_ffmpeg_cmd(self.output_path)
         print(f"ScreenCapture: starting ffmpeg with command: {' '.join(ffmpeg_cmd)}")
         # Redirect ffmpeg stderr to a log file for debugging
-        # self.ffmpeg_log_path = self.output_path + ".ffmpeg.log"
-        # self.ffmpeg_log_file = open(self.ffmpeg_log_path, "w", encoding="utf-8")
-        self.proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) #self.ffmpeg_log_file)
+        self.ffmpeg_log_path = self.output_path + ".ffmpeg.log"
+        self.ffmpeg_log_file = open(self.ffmpeg_log_path, "w", encoding="utf-8")
+        self.proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=self.ffmpeg_log_file, restore_signals=False)
         # Write initial metadata
         self.meta_path = self.output_path + ".json"
         meta = {
@@ -90,8 +106,12 @@ class ScreenCapture:
             return
         print("ScreenCapture: stopping ffmpeg process...")
         # Terminate ffmpeg process
-        if platform.system().lower() == "windows":
-            self.proc.terminate()
+        # self.proc.communicate(b"q")
+        # self.proc.stdin.write(b'q\n')
+        # self.proc.stdin.flush()
+        # self.proc.stdin.close()
+        # if platform.system().lower() == "windows":
+        #     self.proc.terminate()
         # else:
             # self.proc.send_signal(signal.SIGINT)
         try:
@@ -105,12 +125,12 @@ class ScreenCapture:
             except Exception:
                 print("ScreenCapture: ffmpeg did not exit after SIGTERM, sending SIGKILL...")
                 self.proc.kill()
-        # # Close ffmpeg log file
-        # if hasattr(self, "ffmpeg_log_file") and self.ffmpeg_log_file:
-        #     self.ffmpeg_log_file.close()
+        # Close ffmpeg log file
+        if hasattr(self, "ffmpeg_log_file") and self.ffmpeg_log_file:
+            self.ffmpeg_log_file.close()
         # Check ffmpeg exit code and log if not zero
-        # if self.proc and self.proc.returncode is not None and self.proc.returncode != 0:
-        #     print(f"ScreenCapture: ffmpeg exited with code {self.proc.returncode}. See log: {self.ffmpeg_log_path}")
+        if self.proc and self.proc.returncode is not None and self.proc.returncode != 0:
+            print(f"ScreenCapture: ffmpeg exited with code {self.proc.returncode}. See log: {self.ffmpeg_log_path}")
         self.proc = None
         # Update metadata
         if self.meta_path and os.path.exists(self.meta_path):
